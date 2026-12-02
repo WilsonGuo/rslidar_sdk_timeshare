@@ -1,0 +1,9 @@
+<launch>
+  <arg name="rviz" default="false" />
+  <node pkg="rslidar_sdk" name="rslidar_sdk_node" type="rslidar_sdk_node" output="screen">
+    <param name="config_path" value="$(find rslidar_sdk)/config/airy.yaml" />
+  </node>
+  <group if="$(arg rviz)">
+    <node launch-prefix="nice" pkg="rviz" type="rviz" name="rviz" args="-d $(find rslidar_sdk)/rviz/rviz.rviz" />
+  </group>
+</launch>

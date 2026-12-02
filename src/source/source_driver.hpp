@@ -36,6 +36,7 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <rs_driver/api/lidar_driver.hpp>
 #include <rs_driver/utility/sync_queue.hpp>
+#include "utility/timeshare_writer.hpp"
 
 namespace robosense
 {
@@ -75,6 +76,9 @@ protected:
 #endif
   std::thread point_cloud_process_thread_;
   bool to_exit_process_;
+
+  // Timeshare: mirror the latest point-cloud frame timestamp into $HOME/timeshare.
+  TimeshareWriter timeshare_;
 };
 
 SourceDriver::SourceDriver(SourceType src_type)
@@ -84,6 +88,10 @@ SourceDriver::SourceDriver(SourceType src_type)
 
 inline void SourceDriver::init(const YAML::Node& config)
 {
+  // Start the timeshare writer early so consumers can open $HOME/timeshare
+  // even before the first frame arrives.
+  timeshare_.init();
+
   YAML::Node driver_config = yamlSubNodeAbort(config, "driver");
   lidar::RSDriverParam driver_param;
 
@@ -257,6 +265,8 @@ void SourceDriver::processPointCloud()
     {
       continue;
     }
+    // Timeshare: publish this frame start timestamp (UTC ns) to $HOME/timeshare.
+    timeshare_.write(msg->timestamp);
     sendPointCloud(msg);
     
     free_point_cloud_queue_.push(msg);
