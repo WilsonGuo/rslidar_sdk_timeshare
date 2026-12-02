@@ -1,3 +1,7 @@
+**添加了TimeShare机制，配套新版的硬件同步器，辅助雷达和相机的时间戳对齐**  
+
+说明：支持ROS1和ROS2
+
 # 1 **rslidar_sdk**
 
  [中文介绍](README_CN.md)
