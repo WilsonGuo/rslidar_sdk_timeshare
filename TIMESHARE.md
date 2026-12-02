@@ -51,3 +51,24 @@ rostopic hz /rslidar_points        # 应为 ~10 Hz
    或接入 RTK 后才会正确。
 3. 若只需 timeshare（不发布点云），可把 `send_point_cloud_ros` 设为 `false`，
    timeshare 仍会在 `processPointCloud()` 中更新。
+
+## ROS2 (Humble) 说明
+
+同一份源码同时支持 ROS1/ROS2（CMake 检测到 `rclcpp` 即编译 ROS2 分支）。
+timeshare 实现在公共层 `src/source/source_driver.hpp`，因此 ROS2 下同样生效。
+
+依赖：ROS2 Humble、`rslidar_msg` 包、`libpcap-dev`（或 `-DDISABLE_PCAP_PARSE=ON`）。
+
+```bash
+mkdir -p ~/airy_ros2_ws/src && cd ~/airy_ros2_ws/src
+git clone --recurse-submodules -b main git@github.com:WilsonGuo/rslidar_sdk_timeshare.git rslidar_sdk
+git clone --depth 1 https://github.com/RoboSense-LiDAR/rslidar_msg.git
+cd ~/airy_ros2_ws
+source /opt/ros/humble/setup.bash
+colcon build --packages-select rslidar_msg rslidar_sdk
+source install/setup.bash
+ros2 launch rslidar_sdk airy.launch.py
+```
+
+`launch/airy.launch.py` 会把 `config_path` 参数指向已安装的 `config/airy.yaml`；
+点云话题 `/rslidar_points`（`sensor_msgs/msg/PointCloud2`），`~/timeshare` 写入逻辑不变。
